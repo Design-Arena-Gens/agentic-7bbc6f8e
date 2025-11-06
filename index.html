@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Void Pointers in C - Interactive Tutorial</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Understanding Void Pointers in C</h1>
+            <p class="subtitle">An interactive guide to generic pointers</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-section="intro">Introduction</button>
+            <button class="tab" data-section="basics">Basics</button>
+            <button class="tab" data-section="casting">Type Casting</button>
+            <button class="tab" data-section="examples">Examples</button>
+            <button class="tab" data-section="quiz">Quiz</button>
+        </nav>
+
+        <main>
+            <section id="intro" class="content active">
+                <h2>What is a Void Pointer?</h2>
+                <div class="card">
+                    <p>A <strong>void pointer</strong> (<code>void*</code>) is a special type of pointer in C that can point to any data type.</p>
+                    <ul>
+                        <li>Also known as a <em>generic pointer</em></li>
+                        <li>Can hold the address of any type</li>
+                        <li>Must be explicitly cast before dereferencing</li>
+                        <li>Cannot perform pointer arithmetic directly</li>
+                    </ul>
+                </div>
+
+                <h3>Declaration Syntax</h3>
+                <div class="code-block">
+                    <pre><code>void *ptr;  // Declares a void pointer</code></pre>
+                </div>
+
+                <h3>Key Characteristics</h3>
+                <div class="characteristics">
+                    <div class="char-card">
+                        <h4>✓ Type Flexibility</h4>
+                        <p>Can point to int, float, char, or any custom type</p>
+                    </div>
+                    <div class="char-card">
+                        <h4>✗ No Direct Dereferencing</h4>
+                        <p>Must cast to specific type before accessing value</p>
+                    </div>
+                    <div class="char-card">
+                        <h4>✗ No Pointer Arithmetic</h4>
+                        <p>Cannot increment/decrement without casting</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="basics" class="content">
+                <h2>Basic Operations</h2>
+
+                <h3>Assigning Addresses</h3>
+                <div class="code-block">
+                    <pre><code>int num = 42;
+void *ptr = &num;  // void pointer stores address of int
+
+float pi = 3.14;
+ptr = &pi;  // Now points to float (no cast needed for assignment)</code></pre>
+                </div>
+
+                <h3>Dereferencing</h3>
+                <div class="code-block error">
+                    <pre><code>// ❌ WRONG - Cannot dereference void pointer directly
+void *ptr = &num;
+printf("%d", *ptr);  // Compiler error!</code></pre>
+                </div>
+
+                <div class="code-block success">
+                    <pre><code>// ✓ CORRECT - Must cast first
+void *ptr = &num;
+printf("%d", *(int*)ptr);  // Works!</code></pre>
+                </div>
+
+                <h3>Interactive Demo</h3>
+                <div class="demo-box">
+                    <div class="demo-controls">
+                        <label>Data Type:
+                            <select id="dataType">
+                                <option value="int">int</option>
+                                <option value="float">float</option>
+                                <option value="char">char</option>
+                            </select>
+                        </label>
+                        <label>Value:
+                            <input type="text" id="dataValue" value="42">
+                        </label>
+                        <button id="assignBtn">Assign to void*</button>
+                    </div>
+                    <div class="demo-output">
+                        <div class="memory-visual">
+                            <div class="memory-cell">
+                                <span class="label">Variable</span>
+                                <span class="address" id="varAddress">0x00</span>
+                                <span class="value" id="varValue">-</span>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="memory-cell">
+                                <span class="label">void* ptr</span>
+                                <span class="address" id="ptrAddress">NULL</span>
+                                <span class="value">points to →</span>
+                            </div>
+                        </div>
+                        <p class="demo-result" id="demoResult"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="casting" class="content">
+                <h2>Type Casting</h2>
+
+                <div class="card warning">
+                    <h3>⚠️ Important Rule</h3>
+                    <p>You must cast a void pointer to the correct type before dereferencing. Casting to the wrong type leads to undefined behavior!</p>
+                </div>
+
+                <h3>Correct Casting</h3>
+                <div class="code-block">
+                    <pre><code>int x = 100;
+void *vptr = &x;
+
+// Cast to int* before dereferencing
+int value = *(int*)vptr;
+printf("%d\n", value);  // Output: 100
+
+// Can also assign through casted pointer
+*(int*)vptr = 200;
+printf("%d\n", x);  // Output: 200</code></pre>
+                </div>
+
+                <h3>Wrong Casting (Undefined Behavior)</h3>
+                <div class="code-block error">
+                    <pre><code>float pi = 3.14159;
+void *vptr = &pi;
+
+// ❌ WRONG - Casting float* to int*
+int wrong = *(int*)vptr;  // Garbage value!
+
+printf("%d\n", wrong);  // Unpredictable output</code></pre>
+                </div>
+
+                <h3>Pointer Arithmetic</h3>
+                <div class="code-block">
+                    <pre><code>int arr[] = {10, 20, 30, 40};
+void *vptr = arr;
+
+// ❌ WRONG - Cannot do arithmetic on void*
+// vptr++;  // Compiler error!
+
+// ✓ CORRECT - Cast first, then do arithmetic
+int *iptr = (int*)vptr;
+iptr++;  // Now points to arr[1]
+printf("%d\n", *iptr);  // Output: 20
+
+// Or cast inline
+printf("%d\n", *((int*)vptr + 2));  // Output: 30</code></pre>
+                </div>
+
+                <div class="casting-visualizer">
+                    <h3>Casting Visualizer</h3>
+                    <div class="viz-controls">
+                        <label>Original Type:
+                            <select id="origType">
+                                <option value="int">int (4 bytes)</option>
+                                <option value="float">float (4 bytes)</option>
+                                <option value="char">char (1 byte)</option>
+                                <option value="double">double (8 bytes)</option>
+                            </select>
+                        </label>
+                        <label>Original Value:
+                            <input type="text" id="origValue" value="42">
+                        </label>
+                        <label>Cast To:
+                            <select id="castType">
+                                <option value="int">int*</option>
+                                <option value="float">float*</option>
+                                <option value="char">char*</option>
+                                <option value="double">double*</option>
+                            </select>
+                        </label>
+                        <button id="castBtn">Cast & Dereference</button>
+                    </div>
+                    <div class="viz-output" id="castOutput"></div>
+                </div>
+            </section>
+
+            <section id="examples" class="content">
+                <h2>Real-World Examples</h2>
+
+                <h3>1. Generic Swap Function</h3>
+                <div class="code-block">
+                    <pre><code>void swap(void *a, void *b, size_t size) {
+    char temp[size];
+    memcpy(temp, a, size);
+    memcpy(a, b, size);
+    memcpy(b, temp, size);
+}
+
+// Usage
+int x = 10, y = 20;
+swap(&x, &y, sizeof(int));  // x=20, y=10
+
+float p = 1.5, q = 2.5;
+swap(&p, &q, sizeof(float));  // p=2.5, q=1.5</code></pre>
+                </div>
+
+                <h3>2. Dynamic Memory Allocation</h3>
+                <div class="code-block">
+                    <pre><code>// malloc returns void*
+void *ptr = malloc(sizeof(int));
+
+// Cast to appropriate type
+int *num = (int*)ptr;
+*num = 42;
+
+free(ptr);</code></pre>
+                </div>
+
+                <h3>3. Callback Functions (qsort)</h3>
+                <div class="code-block">
+                    <pre><code>int compare(const void *a, const void *b) {
+    // Cast void* to int* to compare
+    int arg1 = *(const int*)a;
+    int arg2 = *(const int*)b;
+
+    return (arg1 > arg2) - (arg1 < arg2);
+}
+
+int arr[] = {5, 2, 8, 1, 9};
+qsort(arr, 5, sizeof(int), compare);</code></pre>
+                </div>
+
+                <h3>4. Linked List with Generic Data</h3>
+                <div class="code-block">
+                    <pre><code>struct Node {
+    void *data;      // Can store any type
+    struct Node *next;
+};
+
+// Store an integer
+int *num = malloc(sizeof(int));
+*num = 100;
+node->data = num;
+
+// Later retrieve it
+int value = *(int*)(node->data);</code></pre>
+                </div>
+
+                <div class="practice-box">
+                    <h3>Try It Yourself</h3>
+                    <p>Complete this function that prints any numeric type:</p>
+                    <textarea id="codeInput" rows="10">void print_value(void *ptr, char type) {
+    // TODO: Cast and print based on type
+    // 'i' for int, 'f' for float, 'c' for char
+
+}</textarea>
+                    <button id="checkCode">Check Solution</button>
+                    <div id="codeFeedback"></div>
+                </div>
+            </section>
+
+            <section id="quiz" class="content">
+                <h2>Test Your Knowledge</h2>
+
+                <div class="quiz-container">
+                    <div class="question" data-correct="2">
+                        <h3>Question 1</h3>
+                        <p>Which statement about void pointers is TRUE?</p>
+                        <label><input type="radio" name="q1" value="0"> void* can be dereferenced directly</label>
+                        <label><input type="radio" name="q1" value="1"> void* has a fixed size of 4 bytes</label>
+                        <label><input type="radio" name="q1" value="2"> void* can point to any data type</label>
+                        <label><input type="radio" name="q1" value="3"> void* cannot be assigned NULL</label>
+                    </div>
+
+                    <div class="question" data-correct="1">
+                        <h3>Question 2</h3>
+                        <p>What happens when you try to increment a void pointer?</p>
+                        <label><input type="radio" name="q2" value="0"> It increments by 1 byte</label>
+                        <label><input type="radio" name="q2" value="1"> Compiler error</label>
+                        <label><input type="radio" name="q2" value="2"> It increments by 4 bytes</label>
+                        <label><input type="radio" name="q2" value="3"> Undefined behavior</label>
+                    </div>
+
+                    <div class="question" data-correct="3">
+                        <h3>Question 3</h3>
+                        <p>What does malloc() return?</p>
+                        <label><input type="radio" name="q3" value="0"> int*</label>
+                        <label><input type="radio" name="q3" value="1"> char*</label>
+                        <label><input type="radio" name="q3" value="2"> NULL</label>
+                        <label><input type="radio" name="q3" value="3"> void*</label>
+                    </div>
+
+                    <div class="question" data-correct="1">
+                        <h3>Question 4</h3>
+                        <p>Given: <code>float x = 3.14; void *p = &x;</code><br>How do you print x through p?</p>
+                        <label><input type="radio" name="q4" value="0"> printf("%f", *p);</label>
+                        <label><input type="radio" name="q4" value="1"> printf("%f", *(float*)p);</label>
+                        <label><input type="radio" name="q4" value="2"> printf("%f", (float)p);</label>
+                        <label><input type="radio" name="q4" value="3"> printf("%f", &p);</label>
+                    </div>
+
+                    <div class="question" data-correct="2">
+                        <h3>Question 5</h3>
+                        <p>Why are void pointers useful?</p>
+                        <label><input type="radio" name="q5" value="0"> They use less memory</label>
+                        <label><input type="radio" name="q5" value="1"> They are faster than regular pointers</label>
+                        <label><input type="radio" name="q5" value="2"> They enable generic programming</label>
+                        <label><input type="radio" name="q5" value="3"> They prevent memory leaks</label>
+                    </div>
+
+                    <button id="submitQuiz">Submit Quiz</button>
+                    <div id="quizResult"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Master void pointers to write more flexible C code!</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
